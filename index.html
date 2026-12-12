@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CADENZZA PREMIUM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071426;color:#edf5ff;font-family:Arial,sans-serif;padding:18px}.container{max-width:680px;margin:auto}.header,.panel,.module{background:#102541;border:1px solid #24476c;border-radius:18px;padding:20px;margin-bottom:16px}.logo{font-size:27px;font-weight:900;letter-spacing:2px}.sub{color:#91abc8;font-size:11px;letter-spacing:1.5px}.status{color:#55dfaa;font-size:12px}h2{font-size:25px;margin:25px 0 8px}.module{width:100%;text-align:left;color:white;cursor:pointer}.module:disabled{opacity:.45;cursor:not-allowed}.num{color:#69b8ff;font-size:12px;font-weight:bold}.name{font-size:19px;font-weight:bold;margin:9px 0}.desc{font-size:12px;color:#9eb8d5}label{display:block;font-size:12px;color:#a9c4e4;margin:12px 0 6px}input{width:100%;padding:12px;border-radius:10px;border:1px solid #315579;background:#071426;color:#fff}button.action{padding:14px 16px;border:0;border-radius:11px;background:#1765a5;color:white;font-weight:bold;width:100%;margin-top:10px}button.action:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#06101e;border:1px solid #203b5c;padding:14px;border-radius:12px;color:#c9e1ff;font-size:12px;max-height:360px;overflow:auto}.small{font-size:11px;color:#8ca8c7}.footer{text-align:center;color:#6986a5;font-size:11px;margin:25px 0}
+</style></head>
+<body><main class="container">
+<section class="header"><div class="logo">CADENZZA</div><p class="sub">PREMIUM UNITY ASSET PROCESSOR</p><p class="status" id="status">● ENGINE CONNECTION NOT CONFIGURED</p><h2>ANDROID → iOS</h2><p class="sub">THREE CORE PROCESSING MODULES</p></section>
+<section class="panel"><label for="api">PYTHON ENGINE URL (Render service URL)</label><input id="api" placeholder="https://your-engine-name.onrender.com" autocomplete="url"><button class="action" onclick="checkEngine()">CHECK ENGINE CONNECTION</button><label for="bundle">UNITY BUNDLE / ZIP FILE</label><input id="bundle" type="file" accept=".zip,.unity3d,.bundle,.assetbundle"></section>
+<button class="module" id="readBtn" onclick="readBundle()"><div class="num">MODULE 01</div><div class="name">READ BUNDLE</div><div class="desc">Read Bundle · Unpack Android Assets</div></button>
+<button class="module" id="shaderBtn" onclick="matchShaders()"><div class="num">MODULE 02</div><div class="name">MATCH SHADERS</div><div class="desc">Match Shaders · Inspect iOS ShaderVariants</div></button>
+<button class="module" id="textureBtn" onclick="convertTextures()"><div class="num">MODULE 03</div><div class="name">CONVERT TEXTURES</div><div class="desc">Decode & Process Unity Texture2D objects</div></button>
+<section class="panel"><div class="sub">ENGINE RESULT</div><p class="small" id="job">No bundle job loaded.</p><pre id="result">Waiting for an engine request...</pre><a id="download" hidden style="color:#78c4ff" target="_blank" rel="noopener">Download processed PNG textures ZIP</a></section>
+<p class="footer">CADENZZA PREMIUM · THREE CORE MODULES</p></main>
+<script>
+const $=id=>document.getElementById(id);let jobId=localStorage.getItem('cadenzza_job_id')||'';
+$('api').value=localStorage.getItem('cadenzza_api_url')||'';if(jobId)$('job').textContent='Saved job: '+jobId;
+function apiBase(){let v=$('api').value.trim().replace(/\/$/,'');if(!v)throw Error('Enter your deployed Python Engine URL first.');localStorage.setItem('cadenzza_api_url',v);return v}
+function show(data){$('result').textContent=JSON.stringify(data,null,2)}
+async function checkEngine(){try{$('status').textContent='● CONNECTING...';let r=await fetch(apiBase()+'/health');let d=await r.json();show(d);$('status').textContent=d.ok?'● ENGINE ONLINE':'● ENGINE RESPONSE RECEIVED'}catch(e){$('status').textContent='● CONNECTION FAILED';show({error:e.message})}}
+async function readBundle(){try{let f=$('bundle').files[0];if(!f)throw Error('Choose a ZIP or Unity AssetBundle file.');$('status').textContent='● UPLOADING AND READING BUNDLE...';let fd=new FormData();fd.append('file',f);let r=await fetch(apiBase()+'/api/read-bundle',{method:'POST',body:fd});let d=await r.json();if(!r.ok)throw Error(d.detail||JSON.stringify(d));jobId=d.job_id;localStorage.setItem('cadenzza_job_id',jobId);$('job').textContent='Active job: '+jobId;$('status').textContent=d.success?'● BUNDLE READ COMPLETE':'● BUNDLE READ INCOMPLETE';show(d)}catch(e){$('status').textContent='● READ FAILED';show({error:e.message})}}
+async function postModule(path,label){try{if(!jobId)throw Error('Run Module 01 first to create a bundle job.');$('status').textContent='● '+label+' RUNNING...';let r=await fetch(apiBase()+path+'?job_id='+encodeURIComponent(jobId),{method:'POST'});let d=await r.json();if(!r.ok)throw Error(d.detail||JSON.stringify(d));$('status').textContent=d.success===false?'● COMPLETED WITH ISSUES':'● '+label+' REPORT READY';show(d);if(d.download_endpoint){$('download').href=apiBase()+d.download_endpoint;$('download').hidden=false}}catch(e){$('status').textContent='● '+label+' FAILED';show({error:e.message})}}
+function matchShaders(){postModule('/api/match-shaders','SHADER ANALYSIS')}
+function convertTextures(){postModule('/api/convert-textures','TEXTURE PROCESSING')}
+</script></body></html>

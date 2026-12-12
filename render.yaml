@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: cadenzza-premium-engine
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_UPLOAD_BYTES
+        value: "524288000"
