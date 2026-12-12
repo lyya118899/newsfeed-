@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CADENZZA PREMIUM</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071426;color:#edf5ff;
+ font-family:Arial,sans-serif;padding:22px;
+}
+.container{max-width:650px;margin:auto}
+.header{
+ padding:24px;background:#102541;border:1px solid #24476c;
+ border-radius:20px;margin-bottom:24px;
+}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.subtitle{color:#8eabc9;font-size:11px;letter-spacing:2px}
+.status{color:#55dfaa;font-size:12px}
+h2{font-size:25px;margin-top:28px}
+.module{
+ display:block;width:100%;text-align:left;
+ padding:22px;margin:15px 0;border-radius:17px;
+ background:#102541;color:white;border:1px solid #294b70;
+}
+.module:active{background:#18385c}
+.number{color:#69b8ff;font-size:12px;font-weight:bold}
+.name{font-size:19px;font-weight:bold;margin:9px 0}
+.desc{font-size:12px;color:#9eb8d5}
+.footer{text-align:center;color:#6986a5;font-size:11px;margin-top:35px}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="header">
+  <div class="logo">CADENZZA</div>
+  <p class="subtitle">PREMIUM UNITY ASSET PROCESSOR</p>
+  <p class="status">● ENGINE INTERFACE READY</p>
+  <h2>ANDROID → iOS</h2>
+  <p class="subtitle">SELECT PROCESSING MODULE</p>
+ </div>
+
+ <button class="module" onclick="selectModule(1)">
+  <div class="number">MODULE 01</div>
+  <div class="name">READ BUNDLE</div>
+  <div class="desc">Read Bundle · Unpack Android Assets</div>
+ </button>
+
+ <button class="module" onclick="selectModule(2)">
+  <div class="number">MODULE 02</div>
+  <div class="name">MATCH SHADERS</div>
+  <div class="desc">Match Shaders · ShaderVariants for iOS</div>
+ </button>
+
+ <button class="module" onclick="selectModule(3)">
+  <div class="number">MODULE 03</div>
+  <div class="name">CONVERT TEXTURES</div>
+  <div class="desc">Process Unity Textures</div>
+ </button>
+
+ <div id="message" class="footer">
+  CADENZZA PREMIUM · THREE CORE MODULES
+ </div>
+</div>
+
+<script>
+function selectModule(n){
+ const names={
+  1:"READ BUNDLE",
+  2:"MATCH SHADERS",
+  3:"CONVERT TEXTURES"
+ };
+ document.getElementById("message").textContent=
+  names[n]+" SELECTED · PROCESSING ENGINE NOT CONNECTED";
+}
+</script>
+</body>
+</html>
